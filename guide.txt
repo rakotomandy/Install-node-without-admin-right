@@ -1,0 +1,76 @@
+################################################################################
+#  STEP 1 — NAVIGATE TO NODE FOLDER (ZIP VERSION)
+################################################################################
+cd "$env:USERPROFILE\Desktop\node\node-v24.11.0-win-x64"
+
+################################################################################
+#  STEP 2 — FIX EXECUTION POLICY (TEMPORARY, NO ADMIN)
+#  If npm gives "not signed" or "not recognized" errors
+################################################################################
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass -Force
+
+################################################################################
+#  STEP 3 — RENAME npm.ps1 TO AVOID SIGNATURE ERRORS (ONE TIME)
+################################################################################
+if (Test-Path "$env:USERPROFILE\Desktop\node\node-v24.11.0-win-x64\npm.ps1") {
+    Rename-Item "$env:USERPROFILE\Desktop\node\node-v24.11.0-win-x64\npm.ps1" "npm.ps1.bak" -Force
+}
+
+################################################################################
+#  STEP 4 — CREATE TEMP ALIASES (WORKS WITHOUT PATH / ADMIN)
+################################################################################
+Set-Alias node "$env:USERPROFILE\Desktop\node\node-v24.11.0-win-x64\node.exe"
+Set-Alias npm  "$env:USERPROFILE\Desktop\node\node-v24.11.0-win-x64\npm.cmd"
+
+################################################################################
+#  STEP 5 — CHECK NODE AND NPM
+################################################################################
+node -v
+npm -v
+
+################################################################################
+#  STEP 6 — CREATE NEW REACT + VITE APP (AUTOMATED)
+################################################################################
+cd "$env:USERPROFILE\Desktop"
+npm create vite@latest my-react-app -- --template react
+
+################################################################################
+#  STEP 7 — ENTER PROJECT AND INSTALL DEPENDENCIES
+################################################################################
+cd "$env:USERPROFILE\Desktop\my-react-app"
+npm install
+
+################################################################################
+#  STEP 8 — INSTALL TAILWINDCSS + DEPENDENCIES
+################################################################################
+npm install tailwindcss @tailwindcss/vite
+
+
+################################################################################
+#  STEP 10 — CONFIGURE vite.config.ts
+
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react(),tailwindcss()],
+})
+
+################################################################################
+
+################################################################################
+#  STEP 11 — CONFIGURE src/index.css
+#  Replace all its content with:
+#  @import "tailwindcss";
+################################################################################
+
+################################################################################
+#  STEP 12 — TEST PROJECT
+################################################################################
+npm run dev
+
+################################################################################
+#  APP RUNS AT: http://localhost:5173/
+################################################################################
